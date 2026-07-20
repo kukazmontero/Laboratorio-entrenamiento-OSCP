@@ -1,0 +1,82 @@
+name: training-oscp
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  Laboratorio OSCP
+#  - dmz_net   (10.10.20.0/24)   : el atacante ve esta red
+#  - corp_net  (172.16.50.0/24)  : red corporativa interna (Active Directory).
+#                                   Solo accesible pivotando a través de web01.
+# ─────────────────────────────────────────────────────────────────────────────
+
+networks:
+  dmz_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24
+  corp_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.50.0/24
+
+volumes:
+  # /var/lib/samba del DC en un volumen (ext4) para que los xattr security.NTACL
+  # del SYSVOL funcionen (overlayfs no los permite y rompe el provisioning).
+  dc01_samba:
+
+services:
+
+  # ── Máquina atacante (Kali con arsenal OSCP) ──────────────────────────────
+  attacker:
+    build: ./machines/attacker
+    container_name: oscp-attacker
+    hostname: kali
+    cap_add: [NET_ADMIN]
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.20.5
+    tty: true
+    stdin_open: true
+    command: sleep infinity
+
+  # ── web01: web vulnerable (SSTI) + privesc Linux. Pivote a la red corp. ────
+  web01:
+    build: ./machines/web01
+    container_name: oscp-web01
+    hostname: web01
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.20.10
+      corp_net:
+        ipv4_address: 172.16.50.100
+
+  # ── bof01: servicio TCP vulnerable a stack buffer overflow (32-bit) ───────
+  bof01:
+    build: ./machines/bof01
+    container_name: oscp-bof01
+    hostname: bof01
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.20.20
+
+  # ── dc01: Domain Controller (Samba AD) de CORP.LOCAL. Solo red interna. ───
+  dc01:
+    build: ./machines/dc01
+    container_name: oscp-dc01
+    hostname: dc01
+    # Kerberos/SMB necesitan que el hostname resuelva al dominio
+    dns_search: corp.local
+    volumes:
+      - dc01_samba:/var/lib/samba
+    networks:
+      corp_net:
+        ipv4_address: 172.16.50.10
+
+  # ── files01: servidor de ficheros interno (Samba) + target Linux. ─────────
+  files01:
+    build: ./machines/files01
+    container_name: oscp-files01
+    hostname: files01
+    networks:
+      corp_net:
+        ipv4_address: 172.16.50.20

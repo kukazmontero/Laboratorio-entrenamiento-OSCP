@@ -1,0 +1,25 @@
+
+   ██████╗ ███████╗ ██████╗██████╗     ██╗      █████╗ ██████╗
+  ██╔═══██╗██╔════╝██╔════╝██╔══██╗    ██║     ██╔══██╗██╔══██╗
+  ██║   ██║███████╗██║     ██████╔╝    ██║     ███████║██████╔╝
+  ██║   ██║╚════██║██║     ██╔═══╝     ██║     ██╔══██║██╔══██╗
+  ╚██████╔╝███████║╚██████╗██║         ███████╗██║  ██║██████╔╝
+   ╚═════╝ ╚══════╝ ╚═════╝╚═╝         ╚══════╝╚═╝  ╚═╝╚═════╝
+
+  Máquina ATACANTE (Kali)  ·  IP: 10.10.20.5 (dmz_net)
+  ----------------------------------------------------------------------
+  DMZ visible:     10.10.20.10 (web01)   10.10.20.20 (bof01)
+  AD oculto:       172.16.50.0/24  ->  dc01 .10 / files01 .20  (CORP.LOCAL)
+                   (solo accesible pivotando por web01)
+
+  Arsenal: nmap, gobuster, feroxbuster, sqlmap, nikto,
+           impacket-scripts (GetNPUsers, GetUserSPNs, secretsdump...),
+           netexec (nxc), evil-winrm, smbclient, smbmap, ldapsearch,
+           kerbrute, john, hashcat, hydra,
+           chisel, ligolo-ng (/opt/tools), proxychains4,
+           gdb+gef, pwntools, gcc-multilib (BOF)
+  Extras:  /opt/install-extras.sh   (metasploit + bloodhound.py)
+  Wordlist: /usr/share/wordlists/rockyou.txt
+
+  Guías: ../guides/   ·  Empieza por 00-introduccion-y-setup.md   ·  Try Harder.
+  ----------------------------------------------------------------------
